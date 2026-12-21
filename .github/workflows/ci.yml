@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+  # Weekly, so a git dependency or toolchain release that disappears upstream
+  # shows up even when nothing here changes.
+  schedule:
+    - cron: "0 6 * * 1"
+
+env:
+  CARGO_TERM_COLOR: always
+  # Must match `firmware/rust-toolchain.toml`.
+  ESP_TOOLCHAIN_VERSION: 1.98.1.0
+  ESP_TOOLCHAIN_NAME: esp-1.98.1
+
+defaults:
+  run:
+    working-directory: firmware
+
+jobs:
+  # Unit tests and lints of the hardware-independent crates, on the host with
+  # stable Rust (the workspace default is the ESP32-S3 with the esp toolchain).
+  host:
+    runs-on: ubuntu-latest
+    env:
+      # Overrides `rust-toolchain.toml` (the esp toolchain), not installed here.
+      RUSTUP_TOOLCHAIN: stable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: firmware
+          key: host
+      - run: cargo test -p fg-core -p fg-net --target x86_64-unknown-linux-gnu
+      - run: cargo clippy -p fg-core -p fg-net --all-targets --target x86_64-unknown-linux-gnu -- -D warnings
+
+  # Formatting, lints and a release build of the firmware for the chip.
+  esp32s3:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # The Xtensa Rust fork and the Xtensa GCC, installed by espup under the
+      # name `rust-toolchain.toml` asks for, cached by version.
+      - name: Cache the esp toolchain
+        id: esp-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.rustup/toolchains/esp
+            ~/.rustup/toolchains/${{ env.ESP_TOOLCHAIN_NAME }}
+            ~/export-esp.sh
+          key: espup-${{ runner.os }}-${{ env.ESP_TOOLCHAIN_VERSION }}-esp32s3
+      - name: Install the esp toolchain
+        if: steps.esp-cache.outputs.cache-hit != 'true'
+        env:
+          # espup looks the release up on the GitHub API; anonymous requests
+          # from shared runner IPs hit the rate limit.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          curl -fsSL -o /tmp/espup https://github.com/esp-rs/espup/releases/latest/download/espup-x86_64-unknown-linux-gnu
+          chmod +x /tmp/espup
+          /tmp/espup install --targets esp32s3 \
+            --toolchain-version "$ESP_TOOLCHAIN_VERSION" --name "$ESP_TOOLCHAIN_NAME" \
+            --export-file ~/export-esp.sh
+      - name: Put the esp toolchain on PATH
+        run: |
+          source ~/export-esp.sh
+          # export-esp.sh prepends the Xtensa GCC to PATH and sets LIBCLANG_PATH.
+          echo "${PATH%%:*}" >> "$GITHUB_PATH"
+          echo "LIBCLANG_PATH=$LIBCLANG_PATH" >> "$GITHUB_ENV"
+          rustc --version && xtensa-esp32s3-elf-gcc --version | head -1
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: firmware
+          key: esp32s3
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --release --lib --bins -- -D warnings
+      - run: cargo build --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: feathergram-elf
+          path: firmware/target/xtensa-esp32s3-none-elf/release/feathergram

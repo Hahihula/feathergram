@@ -1,0 +1,24 @@
+# Rust build output
+target/
+debug/
+**/*.rs.bk
+
+# Editors
+.vscode/
+.zed/
+.helix/
+.idea/
+.nvim.lua
+
+# macOS
+**/.DS_Store
+
+# Local Wi-Fi credentials and radio settings
+.cargo/radio.toml
+
+# Web flasher: node modules and firmware images copied in at release
+node_modules/
+webflasher/firmware/
+
+# rendir output
+docs/_site/

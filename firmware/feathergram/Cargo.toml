@@ -1,0 +1,30 @@
+[package]
+name         = "feathergram"
+description  = "Feathergram firmware for the Seeed XIAO ESP32-S3 Sense"
+edition.workspace      = true
+rust-version.workspace = true
+version.workspace      = true
+license.workspace      = true
+repository.workspace   = true
+publish      = false
+
+[[bin]]
+name = "feathergram"
+test = false
+bench = false
+
+[dependencies]
+fg-core = { workspace = true }
+
+# The application only builds for the ESP32-S3.
+[target.'cfg(target_arch = "xtensa")'.dependencies]
+xiao-esp32s3-sense     = { workspace = true, features = ["log"] }
+esp-hal                = { workspace = true }
+esp-rtos               = { workspace = true }
+esp-bootloader-esp-idf = { workspace = true }
+esp-alloc              = { workspace = true }
+esp-backtrace          = { workspace = true }
+esp-println            = { workspace = true }
+log                    = { workspace = true }
+embassy-executor       = { workspace = true }
+embassy-time           = { workspace = true }

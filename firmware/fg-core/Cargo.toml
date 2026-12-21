@@ -1,0 +1,13 @@
+[package]
+name         = "fg-core"
+description  = "Feathergram logic that does not touch hardware: commands, i18n, settings, version compare, burst state machine, SD-space policy"
+edition.workspace      = true
+rust-version.workspace = true
+version.workspace      = true
+license.workspace      = true
+repository.workspace   = true
+publish      = false
+
+# No hardware dependencies: unit-tested on a PC with
+# `cargo +stable test -p fg-core --target <host triple>`.
+[dependencies]

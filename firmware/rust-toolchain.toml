@@ -1,0 +1,5 @@
+[toolchain]
+# Same Xtensa toolchain as the XIAO library CI (esp 1.99 failed to link there:
+# "l32r: literal placed after use" in `__pre_init`). Install with
+# `espup install --toolchain-version 1.98.1.0 --name esp-1.98.1 --targets esp32s3`.
+channel = "esp-1.98.1"

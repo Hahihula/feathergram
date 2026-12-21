@@ -1,0 +1,51 @@
+[workspace]
+resolver = "2"
+members  = ["feathergram", "fg-core", "fg-net"]
+
+[workspace.package]
+edition      = "2024"
+rust-version = "1.95"
+# One version for the whole monorepo (docs/design/05-release-and-update.md).
+version      = "0.1.0"
+license      = "MIT"
+repository   = "https://github.com/Hahihula/feathergram"
+
+# One version of each dependency for all crates. The esp-* versions must match
+# the ones of the XIAO library below (its workspace Cargo.toml at that rev).
+[workspace.dependencies]
+fg-core = { path = "fg-core" }
+
+# Board support, pinned to a revision of
+# https://github.com/Hahihula/xiao-s3-sense-rust-examples. The app helpers
+# (Wi-Fi, NTP, HTTPS, Telegram, photos on SD) come from the same repository,
+# same rev, as `xiao-esp32s3-sense-app` when fg-net needs them; their
+# dependencies (esp-radio, embassy-net, mbedtls-rs, ...) are added here with
+# the versions of that repository's workspace Cargo.toml.
+xiao-esp32s3-sense = { git = "https://github.com/Hahihula/xiao-s3-sense-rust-examples", rev = "7eab198656bfa641669cd0d7b791ebc2e24cd245" }
+
+esp-hal = { version = "~1.2.2", features = ["esp32s3", "log-04", "unstable"] }
+esp-rtos = { version = "0.4.0", features = ["embassy", "esp-alloc", "esp32s3", "log-04"] }
+esp-bootloader-esp-idf = { version = "0.6.0", features = ["esp32s3", "log-04"] }
+esp-alloc = { version = "0.11.0", features = ["esp32s3"] }
+esp-backtrace = { version = "0.20.0", features = ["esp32s3", "panic-handler", "println"] }
+# The console is the USB-Serial-JTAG on the USB-C port.
+esp-println = { version = "0.18.0", default-features = false, features = [
+  "colors",
+  "critical-section",
+  "esp32s3",
+  "jtag-serial",
+  "log-04",
+] }
+log = "0.4.27"
+embassy-executor = { version = "0.10.0", features = ["log"] }
+embassy-time = { version = "0.5.0", features = ["log"] }
+
+[profile.dev]
+# The default debug profile is too slow and too big for the chip.
+opt-level = "s"
+
+[profile.release]
+codegen-units = 1
+debug         = 2
+lto           = "fat"
+opt-level     = "s"

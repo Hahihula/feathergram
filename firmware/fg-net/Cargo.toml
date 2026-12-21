@@ -1,0 +1,17 @@
+[package]
+name         = "fg-net"
+description  = "Feathergram networking on top of the XIAO app helpers: notifier, update check"
+edition.workspace      = true
+rust-version.workspace = true
+version.workspace      = true
+license.workspace      = true
+repository.workspace   = true
+publish      = false
+
+# Hardware-independent parts (parsers) are unit-tested on a PC with
+# `cargo +stable test -p fg-net --target <host triple>`.
+[dependencies]
+
+# The networking itself, only for the ESP32-S3 (added with the first feature
+# that needs it: `xiao-esp32s3-sense-app`, `embassy-net`, ...).
+[target.'cfg(target_arch = "xtensa")'.dependencies]
