@@ -19,6 +19,8 @@ fg-core = { workspace = true }
 # The application only builds for the ESP32-S3.
 [target.'cfg(target_arch = "xtensa")'.dependencies]
 xiao-esp32s3-sense     = { workspace = true, features = ["log"] }
+xiao-esp32s3-sense-app = { workspace = true }
+esp-hal-provisioning   = { workspace = true }
 esp-hal                = { workspace = true }
 esp-rtos               = { workspace = true }
 esp-bootloader-esp-idf = { workspace = true }
@@ -28,3 +30,8 @@ esp-println            = { workspace = true }
 log                    = { workspace = true }
 embassy-executor       = { workspace = true }
 embassy-time           = { workspace = true }
+embassy-futures        = { workspace = true }
+embassy-net            = { workspace = true }
+embassy-sync           = { workspace = true }
+esp-radio              = { workspace = true }
+static_cell            = { workspace = true }

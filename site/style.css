@@ -1,0 +1,101 @@
+/* Mallard colours. The drake gives the structure: bottle-green head, white
+   neck ring, chestnut breast, grey flanks, yellow bill, blue wing patch,
+   orange legs. The hen gives the notes: buff and brown. */
+:root {
+  color-scheme: light;
+  --head: #0b4a3c;
+  --head-light: #14705a;
+  --ring: #ffffff;
+  --breast: #5a2e22;
+  --flank: #e5e8e6;
+  --flank-line: #c3c9c6;
+  --bill: #f2c230;
+  --wing: #2a4a9c;
+  --legs: #c9500f;
+  --hen: #f4e8d4;
+  --hen-dark: #8a5f2e;
+  --ink: #17231f;
+  --ink-soft: #47564f;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 1.5rem; }
+body {
+  margin: 0;
+  background: var(--flank);
+  color: var(--ink);
+  font: 1.0625rem/1.6 "Avenir Next", "Segoe UI", Roboto, system-ui, sans-serif;
+}
+a { color: var(--wing); text-underline-offset: 0.15em; }
+:focus-visible { outline: 3px solid var(--legs); outline-offset: 2px; }
+h1, h2, h3 { line-height: 1.15; text-wrap: balance; }
+.wrap { width: min(100% - 2.5rem, 62rem); margin-inline: auto; }
+
+/* Head, neck ring, breast */
+header {
+  background: linear-gradient(115deg, #07372d, var(--head) 45%, var(--head-light) 75%, var(--head));
+  color: #fff;
+  border-bottom: 10px solid var(--ring);
+}
+.breast { background: var(--breast); color: #fff; }
+.bar { display: flex; justify-content: space-between; align-items: center; padding-block: 1.1rem; }
+.name { font-weight: 700; font-size: 1.15rem; }
+.langs { display: flex; border: 2px solid var(--bill); border-radius: 99px; overflow: hidden; }
+.langs a, .langs span { padding: 0.2rem 0.9rem; font-weight: 600; text-decoration: none; color: #fff; }
+.langs span { background: var(--bill); color: var(--ink); }
+.hero { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: center; padding-block: 1.5rem 3rem; }
+.hero h1 { font-size: clamp(2.1rem, 5vw, 3.4rem); margin: 0 0 1rem; letter-spacing: -0.02em; }
+.hero p { margin: 0; font-size: 1.15rem; max-width: 34ch; }
+.hero img { width: 100%; height: auto; display: block; border-radius: 14px; }
+nav ol { list-style: none; display: flex; flex-wrap: wrap; gap: 0.3rem 1.8rem; margin: 0; padding: 0.9rem 0; }
+nav a { color: #fff; }
+
+/* Steps */
+main { padding-block: 1rem 4rem; }
+section { display: grid; grid-template-columns: 5rem minmax(0, 1fr); padding-block: 2.5rem; border-bottom: 1px solid var(--flank-line); }
+section:last-child { border: 0; }
+section > .num { font-size: 3.2rem; line-height: 1; font-weight: 700; color: var(--head-light); }
+section > div { grid-column: 2; min-width: 0; }
+section h2 { font-size: 1.8rem; margin: 0.4rem 0 1rem; color: var(--head); }
+h3 { font-size: 1.25rem; margin: 2.2rem 0 0.6rem; color: var(--breast); }
+p, li { max-width: 68ch; }
+li { margin-block: 0.4rem; }
+
+code { font-family: var(--mono); font-size: 0.9em; background: #fff; padding: 0.1em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
+/* The wing patch: blue between black and white */
+.code { position: relative; margin: 1rem 0; border-left: 6px solid var(--wing); background: var(--ink); color: #f1f5f3; box-shadow: inset 3px 0 0 #fff; border-radius: 0 10px 10px 0; }
+.code pre { margin: 0; padding: 1.1rem 1.3rem 1.1rem 1.5rem; overflow-x: auto; font: 0.95rem/1.55 var(--mono); }
+button { font: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
+button svg { width: 1.15rem; height: 1.15rem; display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.code[data-copy] pre { padding-right: 3.6rem; }
+.copy { position: absolute; top: 0.5rem; right: 0.5rem; padding: 0.55rem; border-radius: 8px; background: var(--ink); color: #aebbb5; }
+.copy:hover { background: #2c3b35; color: #fff; }
+.copy.done { color: var(--bill); }
+.download { display: inline-flex; align-items: center; gap: 0.4rem; margin: -0.4rem 0 0.8rem; padding: 0.25rem 0; font-size: 0.95rem; color: var(--ink-soft); }
+.download svg { width: 1rem; height: 1rem; }
+.download:hover { color: var(--wing); text-decoration: underline; text-underline-offset: 0.2em; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.note { background: var(--hen); border-left: 6px solid var(--hen-dark); border-radius: 0 10px 10px 0; padding: 0.9rem 1.2rem; margin: 1.2rem 0; }
+.note p { margin: 0; }
+.note p + p { margin-top: 0.5rem; }
+
+.table { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; vertical-align: top; padding: 0.6rem 1rem 0.6rem 0; border-bottom: 1px solid var(--flank-line); }
+td:first-child { white-space: nowrap; }
+dt { font-weight: 700; margin-top: 1.3rem; }
+dd { margin: 0.2rem 0 0; max-width: 68ch; }
+
+footer { background: var(--head); color: #fff; border-top: 10px solid var(--ring); padding-block: 1.6rem; }
+footer a { color: var(--bill); }
+footer p { margin: 0; }
+
+@media (max-width: 44rem) {
+  .hero { grid-template-columns: 1fr; gap: 1.5rem; }
+  section { display: block; }
+  section > .num { font-size: 2.4rem; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media print { .copy, .download, nav, .langs { display: none; } }

@@ -15,16 +15,17 @@ repository   = "https://github.com/Hahihula/feathergram"
 [workspace.dependencies]
 fg-core = { path = "fg-core" }
 
-# Board support, pinned to a revision of
-# https://github.com/Hahihula/xiao-s3-sense-rust-examples. The app helpers
-# (Wi-Fi, NTP, HTTPS, Telegram, photos on SD) come from the same repository,
-# same rev, as `xiao-esp32s3-sense-app` when fg-net needs them; their
-# dependencies (esp-radio, embassy-net, mbedtls-rs, ...) are added here with
-# the versions of that repository's workspace Cargo.toml.
-xiao-esp32s3-sense = { git = "https://github.com/Hahihula/xiao-s3-sense-rust-examples", rev = "7eab198656bfa641669cd0d7b791ebc2e24cd245" }
+# Board support and the app helpers (Wi-Fi, NTP, HTTPS, Telegram), pinned to a
+# revision of https://github.com/Hahihula/xiao-s3-sense-rust-examples.
+xiao-esp32s3-sense = { git = "https://github.com/Hahihula/xiao-s3-sense-rust-examples", rev = "781c5486500ba8e72f00d44a2bd9b3c042afee7e" }
+xiao-esp32s3-sense-app = { git = "https://github.com/Hahihula/xiao-s3-sense-rust-examples", rev = "781c5486500ba8e72f00d44a2bd9b3c042afee7e" }
+
+# Setup from SETUP.TXT on the SD card or the USB console.
+esp-hal-provisioning = { git = "https://github.com/Hahihula/esp-nostd-provisioning", rev = "0d4785197de04fd4ebdf9da9164b6885c7408ae9", features = ["esp32s3", "log-04", "sdcard"] }
 
 esp-hal = { version = "~1.2.2", features = ["esp32s3", "log-04", "unstable"] }
-esp-rtos = { version = "0.4.0", features = ["embassy", "esp-alloc", "esp32s3", "log-04"] }
+esp-rtos = { version = "0.4.0", features = ["embassy", "esp-alloc", "esp-radio", "esp32s3", "log-04"] }
+esp-radio = { version = "1.0.0-beta.1", features = ["esp-alloc", "esp32s3", "log-04", "unstable", "wifi"] }
 esp-bootloader-esp-idf = { version = "0.6.0", features = ["esp32s3", "log-04"] }
 esp-alloc = { version = "0.11.0", features = ["esp32s3"] }
 esp-backtrace = { version = "0.20.0", features = ["esp32s3", "panic-handler", "println"] }
@@ -39,6 +40,10 @@ esp-println = { version = "0.18.0", default-features = false, features = [
 log = "0.4.27"
 embassy-executor = { version = "0.10.0", features = ["log"] }
 embassy-time = { version = "0.5.0", features = ["log"] }
+embassy-futures = "0.1"
+embassy-net = { version = "0.9.1", features = ["dhcpv4", "dns", "log", "medium-ethernet", "proto-ipv4", "tcp", "udp"] }
+embassy-sync = "0.8"
+static_cell = "2.1.1"
 
 [profile.dev]
 # The default debug profile is too slow and too big for the chip.

@@ -5,6 +5,14 @@
 
 #![no_std]
 
+extern crate alloc;
+
+pub mod burst;
+pub mod command;
+pub mod lang;
+pub mod settings;
+pub mod text;
+
 /// Firmware version, from the workspace `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 

@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Feathergram: set up your feeder</title>
+  <meta name="description" content="How to set up the Feathergram smart bird feeder: Telegram bot, Wi-Fi and the first photo.">
+  <link rel="alternate" hreflang="cs" href="../">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦆</text></svg>">
+  <link rel="stylesheet" href="../style.css">
+  <script src="../guide.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="bar">
+      <span class="name">Feathergram</span>
+      <div class="langs"><a href="../" lang="cs" hreflang="cs" aria-label="Čeština">CZ</a><span aria-current="true">EN</span></div>
+    </div>
+    <div class="hero">
+      <div>
+        <h1>Set up a bird feeder that texts you</h1>
+        <p>Create a Telegram bot, give the feeder your Wi-Fi, and the first photo arrives in your chat as soon as a bird drops by.</p>
+      </div>
+      <img src="../render.jpg" width="1280" height="977" alt="3D model of the feeder: an open feed tray under a gable roof, with the camera lens in the back wall">
+    </div>
+  </div>
+</header>
+<nav class="breast" aria-label="Contents">
+  <ol class="wrap">
+    <li><a href="#need">What you need</a></li>
+    <li><a href="#bot">1. Bot</a></li>
+    <li><a href="#setup">2. Setup</a></li>
+    <li><a href="#pair">3. Pairing</a></li>
+    <li><a href="#use">4. Photos</a></li>
+    <li><a href="#change">Changes</a></li>
+    <li><a href="#help">Troubleshooting</a></li>
+  </ol>
+</nav>
+<main class="wrap">
+  <section id="need">
+    <div>
+      <h2>What you need</h2>
+      <ul>
+        <li>the feeder with its firmware installed, powered over USB-C,</li>
+        <li>2.4 GHz Wi-Fi (the feeder can't use 5 GHz),</li>
+        <li>a phone or computer with Telegram,</li>
+        <li>a microSD card formatted as FAT32 and a card reader, <strong>or</strong> a USB-C cable to a computer.</li>
+      </ul>
+      <div class="note"><p>This guide is for the prototype. For now the firmware is installed from source, <a href="https://github.com/Hahihula/feathergram/blob/master/docs/prototype.md">as described in the repository</a>.</p></div>
+    </div>
+  </section>
+
+  <section id="bot">
+    <span class="num" aria-hidden="true">1</span>
+    <div>
+      <h2>Create a Telegram bot</h2>
+      <ol>
+        <li>Open a chat with <a href="https://t.me/BotFather">@BotFather</a> and send <code>/newbot</code>.</li>
+        <li>Type a name for the bot, such as <em>My feeder</em>.</li>
+        <li>Type a username. It has to be free and end in <code>bot</code>.</li>
+        <li>BotFather sends you a token that looks like <code>123456789:AAH…</code>. You need it in the next step.</li>
+      </ol>
+      <div class="note"><p><strong>The token is like a password.</strong> Whoever has it controls your bot. Don't send it to anyone or show it on a projector.</p></div>
+    </div>
+  </section>
+
+  <section id="setup">
+    <span class="num" aria-hidden="true">2</span>
+    <div>
+      <h2>Give the feeder your Wi-Fi and token</h2>
+      <p>Pick one way. The SD card is easier.</p>
+
+      <h3>With an SD card</h3>
+      <ol>
+        <li>Save a file called <code>SETUP.TXT</code> with these lines on the card:
+          <div class="code" data-copy data-download="SETUP.TXT"><pre>[wifi]
+ssid = My Wi-Fi
+password = secret
+
+[feathergram]
+bot_token = 123456789:AAH...
+language = en</pre></div>
+        </li>
+        <li>Replace the network name, password and token with yours. For a network without a password, leave <code>password =</code> empty.</li>
+        <li>Insert the card into the feeder and switch it on. If it is already running, just insert the card.</li>
+      </ol>
+      <p>The feeder tries to connect and stores the settings. It then deletes the used settings from the file on the card. If something is wrong, it writes the reason to <code>SETUPERR.TXT</code>.</p>
+      <p>Leave the card in the feeder, it stores the photos there.</p>
+
+      <h3>Over USB</h3>
+      <ol>
+        <li>Connect the feeder to a computer and open a serial console, for example with <a href="https://github.com/esp-rs/espflash">espflash</a>:
+          <div class="code" data-copy><pre>espflash monitor --chip esp32s3</pre></div>
+        </li>
+        <li>The feeder lists the networks it can see. Type the number of yours, then the password:
+          <div class="code"><pre>=== Wi-Fi provisioning ===
+
+Network
+  Wi-Fi network (SSID) to connect to
+   1) My Wi-Fi -47 dBm [####] WPA2
+  Enter 1-1 or type a value
+&gt; 1</pre></div>
+        </li>
+        <li>Press Enter to confirm the summary.</li>
+        <li>Then paste the bot token. Skip <strong>Chat id</strong> with Enter, you pair the feeder in the next step. For English, type <code>en</code> as the language; empty means Czech. Confirm the summary again.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="pair">
+    <span class="num" aria-hidden="true">3</span>
+    <div>
+      <h2>Pair the feeder with your chat</h2>
+      <ol>
+        <li>Find your bot in Telegram by its username and tap <strong>Start</strong>.</li>
+        <li>The bot answers that it isn't paired yet. Send it:
+          <div class="code" data-copy><pre>/setcurrent</pre></div>
+        </li>
+        <li>You get “✅ Paired!”. From now on the feeder only listens to this chat, also after a restart.</li>
+      </ol>
+      <div class="note"><p><strong>Pair it right away.</strong> Until you do, anyone who finds your bot can claim the feeder.</p></div>
+    </div>
+  </section>
+
+  <section id="use">
+    <span class="num" aria-hidden="true">4</span>
+    <div>
+      <h2>Take the first photo</h2>
+      <p>Send <code>/photo</code> and the feeder photographs what it sees right now. Then switch on <code>/lowpower</code> and wait for the birds.</p>
+      <div class="table"><table>
+        <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>/photo</code></td><td>Takes a photo now.</td></tr>
+          <tr><td><code>/lowpower</code></td><td>Sends 4 photos on motion. Wi-Fi is off in between to save power.</td></tr>
+          <tr><td><code>/motion</code></td><td>Sends a photo on motion, at most every 10 s. Wi-Fi stays on.</td></tr>
+          <tr><td><code>/timelapse 60</code></td><td>Takes a photo every 60 s. <code>/timelapse 0</code> stops it.</td></tr>
+          <tr><td><code>/stop</code></td><td>Switches time-lapse, motion and low-power mode off.</td></tr>
+          <tr><td><code>/status</code></td><td>Reports what the feeder is doing, its Wi-Fi signal and photo counts.</td></tr>
+          <tr><td><code>/lang cs</code></td><td>Switches the bot to Czech until the next restart.</td></tr>
+          <tr><td><code>/help</code></td><td>Lists all commands.</td></tr>
+        </tbody>
+      </table></div>
+      <h3>Sensitivity</h3>
+      <p>The feeder takes photos when at least 15 % of the picture changes. The number after the command is in per mille: <code>/lowpower 50</code> reacts to 5 % (more sensitive), <code>/lowpower 300</code> only to 30 %.</p>
+      <div class="note">
+        <p><strong>In low-power mode the feeder usually can't hear you.</strong> Wi-Fi goes off a minute after your last command. Later commands, also <code>/stop</code>, wait until the next motion.</p>
+        <p>All modes are off each time the feeder starts, so send <code>/lowpower</code> again.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="change">
+    <div>
+      <h2>Change the settings</h2>
+      <p>Insert a card with a <code>SETUP.TXT</code> that has only what you want to change. The feeder notices it within a few seconds, restarts and applies it. For example, just a new Wi-Fi:</p>
+      <div class="code" data-copy data-download="SETUP.TXT"><pre>[wifi]
+ssid = New network
+password = new password</pre></div>
+      <p>To move the feeder to another chat, put <code>chat_id = …</code> in the <code>[feathergram]</code> section.</p>
+    </div>
+  </section>
+
+  <section id="help">
+    <div>
+      <h2>Troubleshooting</h2>
+      <dl>
+        <dt>There is a SETUPERR.TXT on the card</dt>
+        <dd>It says why the feeder didn't accept the settings, such as a wrong Wi-Fi password. Correct <code>SETUP.TXT</code> and insert the card again.</dd>
+        <dt>The feeder ignores the card</dt>
+        <dd>Check that the card is formatted as FAT32 (not exFAT) and that the file is called exactly <code>SETUP.TXT</code>, not <code>SETUP.TXT.txt</code>.</dd>
+        <dt>The bot doesn't answer</dt>
+        <dd>Give it a moment to connect after switching it on, then write again. If it stays silent, check the token. In low-power mode it answers only after motion or a restart.</dd>
+        <dt>The Wi-Fi changed or the feeder moved</dt>
+        <dd>If it can't connect three times after a start, it goes back to the Wi-Fi setup. Continue with <a href="#setup">step 2</a>; the token and pairing are kept.</dd>
+        <dt>It takes photos for no reason</dt>
+        <dd>For about 8 s after a start it learns what the background looks like. After that, try a lower sensitivity, such as <code>/lowpower 300</code>.</dd>
+      </dl>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><p>Feathergram is an open project: <a href="https://github.com/Hahihula/feathergram">source code and 3D models on GitHub</a>.</p></div></footer>
+</body>
+</html>

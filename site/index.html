@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Feathergram: nastavení krmítka</title>
+  <meta name="description" content="Jak nastavit chytré krmítko Feathergram: Telegram bot, Wi-Fi a první fotka.">
+  <link rel="alternate" hreflang="en" href="en/">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦆</text></svg>">
+  <link rel="stylesheet" href="style.css">
+  <script src="guide.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="bar">
+      <span class="name">Feathergram</span>
+      <div class="langs"><span aria-current="true">CZ</span><a href="en/" lang="en" hreflang="en" aria-label="English">EN</a></div>
+    </div>
+    <div class="hero">
+      <div>
+        <h1>Nastav si krmítko, které ti dá vědět</h1>
+        <p>Založíš si bota v Telegramu, dáš krmítku Wi-Fi a první fotka ti přijde do chatu jen co přiletí ptáček.</p>
+      </div>
+      <img src="render.jpg" width="1280" height="977" alt="3D model krmítka: otevřená miska na krmení pod sedlovou střechou, v zadní stěně objektiv kamery">
+    </div>
+  </div>
+</header>
+<nav class="breast" aria-label="Obsah">
+  <ol class="wrap">
+    <li><a href="#need">Co potřebuješ</a></li>
+    <li><a href="#bot">1. Bot</a></li>
+    <li><a href="#setup">2. Nastavení</a></li>
+    <li><a href="#pair">3. Spárování</a></li>
+    <li><a href="#use">4. Focení</a></li>
+    <li><a href="#change">Změny</a></li>
+    <li><a href="#help">Když něco nejde</a></li>
+  </ol>
+</nav>
+<main class="wrap">
+  <section id="need">
+    <div>
+      <h2>Co potřebuješ</h2>
+      <ul>
+        <li>krmítko s nahraným firmwarem a napájením přes USB-C,</li>
+        <li>Wi-Fi v pásmu 2,4 GHz (5 GHz krmítko neumí),</li>
+        <li>telefon nebo počítač s Telegramem,</li>
+        <li>microSD kartu ve formátu FAT32 a čtečku, <strong>nebo</strong> USB-C kabel k počítači.</li>
+      </ul>
+      <div class="note"><p>Tohle je návod k prototypu. Firmware se zatím nahrává ze zdrojového kódu, <a href="https://github.com/Hahihula/feathergram/blob/master/docs/prototype.md">postup je v repozitáři</a>.</p></div>
+    </div>
+  </section>
+
+  <section id="bot">
+    <span class="num" aria-hidden="true">1</span>
+    <div>
+      <h2>Založ bota v Telegramu</h2>
+      <ol>
+        <li>Otevři chat s <a href="https://t.me/BotFather">@BotFather</a> a pošli mu <code>/newbot</code>.</li>
+        <li>Napiš jméno bota, třeba <em>Moje krmítko</em>.</li>
+        <li>Napiš uživatelské jméno. Musí být volné a končit na <code>bot</code>.</li>
+        <li>BotFather ti pošle token, něco jako <code>123456789:AAH…</code>. Budeš ho potřebovat hned v dalším kroku.</li>
+      </ol>
+      <div class="note"><p><strong>Token je jako heslo.</strong> Kdo ho má, ovládá tvého bota. Nikomu ho neposílej a neukazuj ho na plátně.</p></div>
+    </div>
+  </section>
+
+  <section id="setup">
+    <span class="num" aria-hidden="true">2</span>
+    <div>
+      <h2>Dej krmítku Wi-Fi a token</h2>
+      <p>Vyber si jeden způsob. SD karta je jednodušší.</p>
+
+      <h3>Přes SD kartu</h3>
+      <ol>
+        <li>Ulož na kartu soubor <code>SETUP.TXT</code> s tímto obsahem:
+          <div class="code" data-copy data-download="SETUP.TXT"><pre>[wifi]
+ssid = Moje Wi-Fi
+password = heslo
+
+[feathergram]
+bot_token = 123456789:AAH...
+language = cs</pre></div>
+        </li>
+        <li>Přepiš název sítě, heslo a token na svoje. U sítě bez hesla nech <code>password =</code> prázdné.</li>
+        <li>Vlož kartu do krmítka a zapni ho. Když už běží, stačí kartu vložit.</li>
+      </ol>
+      <p>Krmítko se zkusí připojit a údaje si uloží. Použité nastavení pak ze souboru na kartě smaže. Když něco nesedí, napíše důvod do souboru <code>SETUPERR.TXT</code>.</p>
+      <p>Kartu nech v krmítku, budou se na ni ukládat fotky.</p>
+
+      <h3>Přes USB</h3>
+      <ol>
+        <li>Připoj krmítko k počítači a otevři sériovou konzoli, třeba programem <a href="https://github.com/esp-rs/espflash">espflash</a>:
+          <div class="code" data-copy><pre>espflash monitor --chip esp32s3</pre></div>
+        </li>
+        <li>Krmítko vypíše sítě, které vidí. Napiš číslo té svojí a pak heslo:
+          <div class="code"><pre>=== Wi-Fi provisioning ===
+
+Network
+  Wi-Fi network (SSID) to connect to
+   1) Moje Wi-Fi -47 dBm [####] WPA2
+  Enter 1-1 or type a value
+&gt; 1</pre></div>
+        </li>
+        <li>Souhrn potvrď Enterem.</li>
+        <li>Potom vlož token bota. <strong>Chat id</strong> přeskoč Enterem, krmítko spáruješ v dalším kroku. Jazyk je bez vyplnění čeština. Souhrn zase potvrď.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="pair">
+    <span class="num" aria-hidden="true">3</span>
+    <div>
+      <h2>Spáruj krmítko se svým chatem</h2>
+      <ol>
+        <li>Najdi v Telegramu svého bota podle uživatelského jména a klepni na <strong>Start</strong>.</li>
+        <li>Bot odpoví, že ještě není spárovaný. Pošli mu:
+          <div class="code" data-copy><pre>/setcurrent</pre></div>
+        </li>
+        <li>Přijde „✅ Spárováno!“. Od teď krmítko poslouchá jen tenhle chat, i po restartu.</li>
+      </ol>
+      <div class="note"><p><strong>Spáruj ho hned.</strong> Dokud to neuděláš, může si krmítko přivlastnit kdokoli, kdo tvého bota najde.</p></div>
+    </div>
+  </section>
+
+  <section id="use">
+    <span class="num" aria-hidden="true">4</span>
+    <div>
+      <h2>Vyfoť první fotku</h2>
+      <p>Pošli <code>/photo</code> a krmítko vyfotí, co právě vidí. Potom zapni <code>/lowpower</code> a počkej na ptáky.</p>
+      <div class="table"><table>
+        <thead><tr><th>Příkaz</th><th>Co udělá</th></tr></thead>
+        <tbody>
+          <tr><td><code>/photo</code></td><td>Vyfotí teď.</td></tr>
+          <tr><td><code>/lowpower</code></td><td>Při pohybu pošle 4 fotky. Wi-Fi je mezitím vypnutá a šetří energii.</td></tr>
+          <tr><td><code>/motion</code></td><td>Při pohybu pošle fotku, nejvýš jednou za 10 s. Wi-Fi zůstává zapnutá.</td></tr>
+          <tr><td><code>/timelapse 60</code></td><td>Fotí každých 60 s. <code>/timelapse 0</code> to vypne.</td></tr>
+          <tr><td><code>/stop</code></td><td>Vypne časosběr, hlídání pohybu i úsporný režim.</td></tr>
+          <tr><td><code>/status</code></td><td>Napíše, co krmítko dělá, sílu Wi-Fi a počty fotek.</td></tr>
+          <tr><td><code>/lang en</code></td><td>Přepne bota do angličtiny, do restartu.</td></tr>
+          <tr><td><code>/help</code></td><td>Ukáže všechny příkazy.</td></tr>
+        </tbody>
+      </table></div>
+      <h3>Citlivost</h3>
+      <p>Krmítko fotí, když se změní aspoň 15 % obrazu. Číslo za příkazem je v promile: <code>/lowpower 50</code> reaguje už na 5 % (citlivější), <code>/lowpower 300</code> až na 30 %.</p>
+      <div class="note">
+        <p><strong>V úsporném režimu tě krmítko většinou neslyší.</strong> Wi-Fi vypne minutu po tvém posledním příkazu. Další příkazy, i <code>/stop</code>, vyřídí až po dalším pohybu.</p>
+        <p>Po každém zapnutí jsou všechny režimy vypnuté, takže pošli <code>/lowpower</code> znovu.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="change">
+    <div>
+      <h2>Změna nastavení</h2>
+      <p>Vlož kartu se souborem <code>SETUP.TXT</code>, ve kterém je jen to, co chceš změnit. Krmítko si ho za pár sekund všimne, restartuje se a použije ho. Třeba jen nová Wi-Fi:</p>
+      <div class="code" data-copy data-download="SETUP.TXT"><pre>[wifi]
+ssid = Nová síť
+password = nové heslo</pre></div>
+      <p>Krmítko předáš do jiného chatu řádkem <code>chat_id = …</code> v části <code>[feathergram]</code>.</p>
+    </div>
+  </section>
+
+  <section id="help">
+    <div>
+      <h2>Když něco nejde</h2>
+      <dl>
+        <dt>Na kartě se objevil SETUPERR.TXT</dt>
+        <dd>Je v něm důvod, proč krmítko nastavení nepřijalo, třeba špatné heslo k Wi-Fi. Oprav <code>SETUP.TXT</code> a vlož kartu znovu.</dd>
+        <dt>Krmítko si karty nevšímá</dt>
+        <dd>Zkontroluj, že je karta ve formátu FAT32 (ne exFAT) a že se soubor jmenuje přesně <code>SETUP.TXT</code>, ne <code>SETUP.TXT.txt</code>.</dd>
+        <dt>Bot neodpovídá</dt>
+        <dd>Po zapnutí mu dej chvilku na připojení a napiš znovu. Když mlčí dál, zkontroluj token. V úsporném režimu odpoví až po pohybu nebo po restartu.</dd>
+        <dt>Změnila se Wi-Fi nebo je krmítko jinde</dt>
+        <dd>Když se po zapnutí třikrát nepřipojí, vrátí se samo k nastavení Wi-Fi. Pokračuj <a href="#setup">krokem 2</a>, token a spárování zůstanou.</dd>
+        <dt>Fotí samo od sebe</dt>
+        <dd>Po zapnutí se asi 8 s učí, jak vypadá pozadí. Pak zkus menší citlivost, třeba <code>/lowpower 300</code>.</dd>
+      </dl>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><p>Feathergram je otevřený projekt: <a href="https://github.com/Hahihula/feathergram">zdrojový kód a 3D modely na GitHubu</a>.</p></div></footer>
+</body>
+</html>

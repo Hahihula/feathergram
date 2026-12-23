@@ -29,6 +29,10 @@ cargo build --release
 cargo run --release          # flash over USB-C and open the console
 ```
 
+CMake is needed too (Mbed TLS is compiled from C source).
+
+Setting up and using the prototype: [docs/prototype.md](../docs/prototype.md).
+
 ## Tests
 
 The hardware-independent crates run on the host with stable Rust:
